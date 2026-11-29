@@ -30,6 +30,15 @@ export class UsersService {
     }
   }
 
+  async getMe(_id: string) {
+    try {
+      const user = await this.userModel.findById(_id).exec();
+      return user;
+    } catch (error) {
+      throw new Error(`Failed to get user by ID: ${error}`);
+    }
+  }
+
   async createUser(user: UserSchema) {
     try {
       const createdUser = await this.userModel.create(user);

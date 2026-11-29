@@ -1,15 +1,19 @@
-import { Body, Controller, Post, Res } from '@nestjs/common';
-import { Public } from '@nestjs/authentication';
+import { Body, Controller, Get, Post, Res } from '@nestjs/common';
+import { CurrentUser, Public } from '@nestjs/authentication';
 import { SignInDto } from './dto/sign-in.dto.js';
 import { AuthService } from './auth.service.js';
 import type { Response } from 'express';
 import { ACCESS_TOKEN_COOKIE } from '../../common/constants/auth.constant.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { Can } from '@nestjs/authorization';
+import { UsersService } from '../users/users.service.js';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly usersService: UsersService,
+  ) {}
 
   @Public()
   @Post('sign-in')
@@ -55,5 +59,12 @@ export class AuthController {
   async signOut(@Res({ passthrough: true }) res: Response) {
     res.clearCookie(ACCESS_TOKEN_COOKIE);
     return { message: 'Sign-out successful' };
+  }
+
+  @Can.Anyone()
+  @Get('me')
+  async getMe(@CurrentUser() user: any) {
+    const userData = await this.usersService.getMe(user._id);
+    return userData;
   }
 }
