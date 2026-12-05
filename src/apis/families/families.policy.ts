@@ -28,7 +28,7 @@ export class FamiliesPolicy {
       return null;
     }
 
-    const userId = user.id ?? user._id;
+    const userId =  user._id;
 
     if (!userId || !Types.ObjectId.isValid(userId)) {
       return null;

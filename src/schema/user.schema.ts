@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { UserStatus, type UserStatusType } from '../common/enums/user.enum.js';
+import mongoose, { Types } from 'mongoose';
 
 @Schema({ timestamps: true })
 export class UserSchema {
@@ -23,6 +24,22 @@ export class UserSchema {
 
   @Prop({ type: String, enum: UserStatus, default: UserStatus.ACTIVE })
   status: UserStatusType;
+
+  @Prop({
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'FamilySchema',
+    required: true,
+  })
+  lastedFamilyActive: Types.ObjectId;
+
+  @Prop({ type: String, default: '' })
+  dateOfBirth: string;
+
+  @Prop({ type: String, default: '' })
+  monthOfBirth: string;
+
+  @Prop({ type: String, default: '' })
+  yearOfBirth: string;
 }
 
 export const User = SchemaFactory.createForClass(UserSchema);

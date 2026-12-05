@@ -7,8 +7,14 @@ import { ExecutionContext, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { UsersService } from '../users/users.service.js';
 import { ACCESS_TOKEN_COOKIE } from '../../common/constants/auth.constant.js';
+import { Types } from 'mongoose';
 
-export type CurrentUserType = Awaited<ReturnType<JwtAuth['validate']>> | any;
+export type CurrentUserType = {
+  _id: Types.ObjectId;
+  email: string;
+  name: string;
+  status: string;
+};
 @Injectable()
 export class JwtAuth extends JwtBearerProvider<any> {
   constructor(
@@ -31,6 +37,11 @@ export class JwtAuth extends JwtBearerProvider<any> {
   protected async validate(claims: JwtClaims) {
     const user = await this.usersService.findUserById(claims.sub!);
     // add user to request (req.user)
-    return user;
+    return {
+      _id: user?._id,
+      email: user?.email,
+      name: user?.name,
+      status: user?.status,
+    };
   }
 }
